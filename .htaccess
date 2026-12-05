@@ -1,31 +1,61 @@
+# Включить RewriteEngine
+RewriteEngine On
+RewriteBase /
+
+# 1. Принудительный HTTPS
+# Если соединение не защищено, перенаправляем на HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2. Редирект с дополнительного домена (перевозки-донецк.рф) и www-версий на основной (перевозки-лднр.рф)
+# Используем флаги NC (регистронезависимо) и OR (логическое ИЛИ)
+
+# --- Блок для дополнительного домена: перевозки-донецк.рф ---
+# Вариант с кириллицей
+RewriteCond %{HTTP_HOST} ^перевозки-донецк\.рф$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www\.перевозки-донецк\.рф$ [NC,OR]
+# Вариант с Punycode (для надежности на некоторых хостингах)
+RewriteCond %{HTTP_HOST} ^xn--80aakgbddfeqxh\.xn--p1ai$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www\.xn--80aakgbddfeqxh\.xn--p1ai$ [NC,OR]
+
+# --- Блок для www-версии основного домена: www.перевозки-лднр.рф ---
+# Вариант с кириллицей
+RewriteCond %{HTTP_HOST} ^www\.перевозки-лднр\.рф$ [NC,OR]
+# Вариант с Punycode
+RewriteCond %{HTTP_HOST} ^www\.xn--80aakgbddfeq\.xn--p1ai$ [NC]
+
+# Само правило редиректа на основной домен (без www, https, кириллица)
+RewriteRule ^(.*)$ https://перевозки-лднр.рф/$1 [L,R=301]
+
+# 3. Скрытие расширения .php (если файл существует)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# 4. Скрытие расширения .html (фолбэк)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+# 5. Защита от просмотра содержимого директорий
 Options -Indexes
-DirectoryIndex index.php
 
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  # Force HTTPS when SSL is enabled by the hosting provider.
-  RewriteCond %{HTTPS} !=on
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-  # Block direct access to private/config files.
-  RewriteRule ^(?:config\.php|README\.md|\.git) - [F,L,NC]
-</IfModule>
-
-<FilesMatch "^(config\.php|\.env|\.gitignore)$">
-  Require all denied
-</FilesMatch>
-
-<IfModule mod_headers.c>
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-</IfModule>
-
+# 6. Кэширование статических ресурсов
 <IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType image/webp "access plus 30 days"
-  ExpiresByType image/svg+xml "access plus 30 days"
-  ExpiresByType text/css "access plus 7 days"
-  ExpiresByType application/javascript "access plus 7 days"
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+</IfModule>
+
+# 7. Сжатие Brotli/Gzip
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json application/rss+xml text/javascript
 </IfModule>

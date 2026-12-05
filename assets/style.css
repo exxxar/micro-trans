@@ -918,6 +918,11 @@ h1 em, h2 em {
     background: #171717
 }
 
+.dark-mode .menu-toggle,
+.dark-mode .theme-toggle {
+    color: white;
+}
+
 .dark-mode .btn-outline {
     color: #fff
 }
@@ -1382,6 +1387,7 @@ h1 em, h2 em {
     color: white;
     line-height: 1;
     letter-spacing: -2px;
+    align-self: flex-end;
 }
 
 .discount-label {
