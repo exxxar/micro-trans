@@ -227,7 +227,14 @@ function e(string $v): string
                 <div class="booking-call"><span>Нужна помощь?</span><a href="tel:+79494188639">+7 949
                         418-86-39</a><small>Татьяна · консультация и запись</small></div>
             </div>
-            <form class="booking-form" action="send.php" method="post">
+            <form class="booking-form" action="send.php" method="post" id="bookingForm" aria-busy="false">
+                <div class="form-loading" id="formLoading" aria-live="polite" aria-hidden="true">
+                    <div class="form-loading-card">
+                        <span class="form-spinner" aria-hidden="true"></span>
+                        <strong>Отправляем заявку</strong>
+                        <span>Пожалуйста, подождите и не закрывайте страницу</span>
+                    </div>
+                </div>
                 <div class="form-title"><h3>Заявка на поездку</h3><span>* обязательные поля</span></div>
                 <?php if ($sent): ?>
                     <div class="notice success">Спасибо! Заявка отправлена. Мы свяжемся с вами для подтверждения.
@@ -246,7 +253,17 @@ function e(string $v): string
                         *<input name="phone" type="tel" required maxlength="30"
                                 placeholder="+7 (___) ___-__-__"></label><label class="full">Дополнительная
                         информация<textarea name="comment" rows="3" maxlength="1200"
-                                            placeholder="Багаж, адрес подачи, пожелания по поездке..."></textarea></label>
+                                            placeholder="Количество и размеры багажа, адрес подачи, пожелания по поездке..."></textarea></label>
+                    <label class="full baggage-toggle" for="no_baggage">
+                        <input
+                                type="checkbox"
+                                name="no_baggage"
+                                id="no_baggage"
+                                value="1"
+                        >
+                        <span class="baggage-toggle-icon">✓</span>
+                        <span class="baggage-toggle-text">Без багажа (еду налегке)</span>
+                    </label>
                 </div>
                 <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <div class="consents"><label class="consent"><input type="checkbox" name="personal_consent" value="1"
@@ -257,7 +274,7 @@ function e(string $v): string
                     <label class="consent optional"><input type="checkbox" name="marketing_consent" value="1"><span>Я согласен(на) получать рекламные и информационные сообщения от <?= e($config['operator_name']) ?> по SMS, e-mail и в мессенджерах. <a
                                     href="consent.php#marketing" target="_blank">Условия согласия</a>.</span></label>
                 </div>
-                <button class="btn btn-primary submit-btn" type="submit">Отправить заявку <span>↗</span></button>
+                <button class="btn btn-primary submit-btn" id="bookingSubmit" type="submit" disabled>Отправить заявку <span>↗</span></button>
                 <p class="form-note">Нажимая кнопку, вы отправляете предварительную заявку. Бронирование считается
                     подтверждённым после согласования с оператором.</p>
             </form>
@@ -298,6 +315,95 @@ function e(string $v): string
         <span class="copyright">© <?= date('Y') ?> MICRO TRANS</span></div>
 </footer>
 <div class="mobile-bar"><a href="tel:+79494188639">☎ Позвонить</a><a href="#booking">Забронировать</a></div>
+
+<style>
+.booking-form { position: relative; }
+.submit-btn:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+.form-loading { display: none; position: absolute; inset: 0; z-index: 20; align-items: center; justify-content: center; padding: 24px; background: rgba(255,255,255,.88); backdrop-filter: blur(5px); }
+.form-loading.is-visible { display: flex; }
+.form-loading-card { display: grid; justify-items: center; gap: 12px; max-width: 290px; text-align: center; color: #191919; }
+.form-loading-card strong { font-size: 17px; }
+.form-loading-card > span:last-child { color: #77736e; font-size: 12px; }
+.form-spinner { width: 46px; height: 46px; border: 4px solid #e8d5c8; border-top-color: #e87526; border-radius: 50%; animation: bookingSpin .8s linear infinite; }
+@keyframes bookingSpin { to { transform: rotate(360deg); } }
+.dark-mode .form-loading { background: rgba(25,25,25,.9); }
+.dark-mode .form-loading-card { color: #f4f2ee; }
+.dark-mode .form-loading-card > span:last-child { color: #aaa; }
+@media (prefers-reduced-motion: reduce) { .form-spinner { animation-duration: 1.8s; } }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('bookingForm');
+    if (!form) return;
+
+    const personalConsent = form.querySelector('[name="personal_consent"]');
+    const transferConsent = form.querySelector('[name="transfer_consent"]');
+    const submitButton = document.getElementById('bookingSubmit');
+    const loading = document.getElementById('formLoading');
+    const phoneInput = form.querySelector('[name="phone"]');
+    let submitting = false;
+
+    // Маска российского номера: +7 (XXX) XXX-XX-XX.
+    function formatPhone(value) {
+        let digits = String(value || '').replace(/\D/g, '');
+        if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+        else if (digits.startsWith('7')) digits = digits;
+        else digits = '7' + digits;
+        digits = digits.slice(0, 11);
+        let result = '+7';
+        if (digits.length > 1) result += ' (' + digits.slice(1, 4);
+        if (digits.length >= 4) result += ')';
+        if (digits.length > 4) result += ' ' + digits.slice(4, 7);
+        if (digits.length > 7) result += '-' + digits.slice(7, 9);
+        if (digits.length > 9) result += '-' + digits.slice(9, 11);
+        return result;
+    }
+
+    phoneInput.setAttribute('maxlength', '18');
+    phoneInput.setAttribute('inputmode', 'tel');
+    phoneInput.addEventListener('focus', function () {
+        if (!phoneInput.value.trim()) phoneInput.value = '+7';
+    });
+    phoneInput.addEventListener('input', function () {
+        phoneInput.value = formatPhone(phoneInput.value);
+    });
+    phoneInput.addEventListener('blur', function () {
+        if (phoneInput.value === '+7') phoneInput.value = '';
+    });
+
+    function updateSubmitState() {
+        submitButton.disabled = submitting || !personalConsent.checked || !transferConsent.checked;
+    }
+
+    personalConsent.addEventListener('change', updateSubmitState);
+    transferConsent.addEventListener('change', updateSubmitState);
+    updateSubmitState();
+
+    form.addEventListener('submit', function (event) {
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+        if (!personalConsent.checked || !transferConsent.checked) {
+            event.preventDefault();
+            updateSubmitState();
+            return;
+        }
+        if (!form.checkValidity()) return;
+
+        submitting = true;
+        form.setAttribute('aria-busy', 'true');
+        loading.classList.add('is-visible');
+        loading.setAttribute('aria-hidden', 'false');
+        submitButton.disabled = true;
+        submitButton.querySelector('span').textContent = '…';
+
+        // Не отключаем поля ввода: disabled-поля браузер исключает из POST-запроса.
+        // Оверлей уже блокирует повторные действия, а кнопка отправки отключена выше.
+    });
+});
+</script>
+
 <script src="assets/app.js" defer></script>
 </body>
 </html>

@@ -1473,3 +1473,265 @@ h1 em, h2 em {
     .ldnr-note{padding-left:0}
     .ldnr-cities span{font-size:10px;padding:4px 9px}
 }
+
+.no-baggage-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-top: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all .2s ease;
+    color: #fff;
+    user-select: none;
+}
+
+.no-baggage-option:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 140, 50, 0.5);
+}
+
+.no-baggage-option input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    margin: 0;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: all .2s ease;
+}
+
+.no-baggage-option input[type="checkbox"]:checked {
+    background: #ff8c32;
+    border-color: #ff8c32;
+}
+
+.no-baggage-option input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 11px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.no-baggage-option:has(input:checked) {
+    background: rgba(255, 140, 50, 0.10);
+    border-color: #ff8c32;
+}
+
+.no-baggage-option span {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.no-baggage-option:focus-within {
+    outline: 2px solid rgba(255, 140, 50, 0.4);
+    outline-offset: 3px;
+}
+
+/* Toggle-кнопка "Нет багажа" */
+.baggage-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.baggage-toggle:hover {
+    border-color: var(--accent);
+    background: rgba(232, 117, 38, 0.05);
+}
+
+.baggage-toggle.active {
+    border-color: var(--accent);
+    background: rgba(232, 117, 38, 0.1);
+    box-shadow: 0 2px 8px rgba(232, 117, 38, 0.2);
+}
+
+.baggage-toggle input[type="checkbox"] {
+    display: none;
+}
+
+.baggage-toggle-icon {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--line);
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.baggage-toggle.active .baggage-toggle-icon {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.baggage-toggle-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.baggage-toggle.active .baggage-toggle-text {
+    color: var(--accent);
+}
+
+/* Тёмная тема - усиленный контраст */
+.dark-mode .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(232, 117, 38, 0.5);
+}
+
+.dark-mode .btn-primary:hover {
+    background: #ff8a3d;
+    box-shadow: 0 6px 24px rgba(232, 117, 38, 0.7);
+}
+
+.dark-mode .submit-btn {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(232, 117, 38, 0.6);
+}
+
+.dark-mode .submit-btn:hover {
+    background: #ff8a3d;
+    box-shadow: 0 6px 26px rgba(232, 117, 38, 0.8);
+}
+
+.dark-mode .baggage-toggle {
+    background: var(--surface);
+    border-color: var(--line);
+}
+
+.dark-mode .baggage-toggle:hover {
+    border-color: var(--accent);
+    background: rgba(232, 117, 38, 0.15);
+}
+
+.dark-mode .baggage-toggle.active {
+    border-color: var(--accent);
+    background: rgba(232, 117, 38, 0.2);
+    box-shadow: 0 2px 12px rgba(232, 117, 38, 0.4);
+}
+
+.dark-mode .baggage-toggle-text {
+    color: var(--text);
+}
+
+.dark-mode .baggage-toggle.active .baggage-toggle-text {
+    color: #ff9a5c;
+}
+
+/* Общие стили */
+.baggage-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #aeb8c5;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #172033;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.baggage-toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.baggage-toggle-icon {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #657386;
+    border-radius: 6px;
+    color: transparent;
+    font-weight: 800;
+    transition: .2s ease;
+}
+
+.baggage-toggle-text {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Светлая тема */
+.baggage-toggle:hover {
+    border-color: #e87519;
+}
+
+.baggage-toggle:has(input:checked) {
+    background: #fff1e5;
+    border-color: #e87519;
+}
+
+.baggage-toggle:has(input:checked) .baggage-toggle-icon {
+    background: #e87519;
+    border-color: #e87519;
+    color: #fff;
+}
+
+/* Тёмная тема */
+.dark-mode .baggage-toggle {
+    background: #202630;
+    border-color: #596575;
+    color: #ffffff;
+}
+
+.dark-mode .baggage-toggle-icon {
+    border-color: #aab5c3;
+}
+
+.dark-mode .baggage-toggle:hover {
+    border-color: #ff963d;
+}
+
+.dark-mode .baggage-toggle:has(input:checked) {
+    background: #49301f;
+    border-color: #ff963d;
+}
+
+.dark-mode .baggage-toggle:has(input:checked) .baggage-toggle-icon {
+    background: #ff963d;
+    border-color: #ff963d;
+    color: #ffffff;
+}
+
+/* Фокус */
+.baggage-toggle:has(input:focus-visible) {
+    outline: 3px solid rgba(255, 150, 61, .4);
+    outline-offset: 3px;
+}
