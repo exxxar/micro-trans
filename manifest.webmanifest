@@ -1,0 +1,12 @@
+{
+  "name": "MICRO TRANS — пассажирские перевозки",
+  "short_name": "MICRO TRANS",
+  "description": "Пассажирские перевозки из ЛДНР и других областей",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171717",
+  "theme_color": "#171717",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

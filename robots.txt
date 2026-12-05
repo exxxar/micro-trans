@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /config.php
+Disallow: /send.php
+Disallow: /README.md
+Sitemap: https://example.com/sitemap.xml
